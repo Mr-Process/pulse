@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "tools": [
+    {
+      "name": "echo",
+      "description": "Return the argument text unchanged.",
+      "params": {
+        "text": { "type": "string", "description": "Text to echo back." }
+      }
+    },
+    {
+      "name": "count",
+      "description": "Return the number of bytes in the argument text.",
+      "params": {
+        "text": { "type": "string", "description": "Text to measure." }
+      }
+    }
+  ]
+}

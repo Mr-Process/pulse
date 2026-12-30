@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="220" viewBox="0 0 1200 220" role="img" aria-label="pulse">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#141003"/>
+      <stop offset="1" stop-color="#2a1f06"/>
+    </linearGradient>
+    <clipPath id="clip"><rect width="1200" height="220" rx="18"/></clipPath>
+  </defs>
+  <g clip-path="url(#clip)">
+    <rect width="1200" height="220" fill="url(#bg)"/>
+    <polyline points="-20,170 180,170 240,120 290,200 350,70 420,190 480,140 560,170 1220,170" fill="none" stroke="#fbbf24" stroke-width="4" opacity="0.35"/><polyline points="760,60 1200,60" stroke="#fbbf24" stroke-width="2" opacity="0.12"/>
+    <g transform="translate(48,54)">
+      <g transform="scale(1.0)">
+  <rect width="112" height="112" rx="26" fill="#1c1405"/>
+  <polyline points="8,60 28,60 38,28 50,88 62,44 74,60 104,60"
+    fill="none" stroke="#fbbf24" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="74" cy="60" r="5" fill="#fde68a"/>
+</g>
+    </g>
+    <text x="196" y="112" fill="#ffffff" font-size="66" font-weight="700" font-family="Menlo, Monaco, Consolas, monospace">pulse</text>
+    <text x="200" y="158" fill="#fde68a" font-size="25" font-family="Menlo, Monaco, Consolas, monospace">One beat per tool call.</text>
+    <text x="1152" y="196" text-anchor="end" fill="#fde68a" font-size="16" font-family="Menlo, Monaco, Consolas, monospace" opacity="0.85">Blood 0.0.26 · v0.1.0 · MIT</text>
+  </g>
+</svg>

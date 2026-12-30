@@ -1,0 +1,18 @@
+// Copyright (c) 2026 NovaTerra Ventures LLC
+// SPDX-License-Identifier: MIT
+
+/// `blood-agents`: a small Blood agent tool — an HTTP JSON client plus a
+/// tool-call loop skeleton — built on `pkg/http`.
+Package {
+    name: "blood_agents"
+    src: "."
+    entry: "blood_agents.main"
+    deps: [
+        Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+    ]
+    grants: [
+        Grant { via: ["http", "schedule"], caps: [.Clock] }
+        Grant { via: ["http", "tls"], caps: [.Fs] }
+        Grant { via: ["http", "tls.io"], caps: [.Fs, .Net] }
+    ]
+}

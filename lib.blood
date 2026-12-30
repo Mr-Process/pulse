@@ -1,0 +1,12 @@
+// Copyright (c) 2026 NovaTerra Ventures LLC
+// SPDX-License-Identifier: MIT
+
+namespace blood_agents
+
+pub fn greet() -> str {
+    "hello from blood_agents\n"
+}
+
+test "greets" {
+    assert greet() == "hello from blood_agents\n"
+}

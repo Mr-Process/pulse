@@ -1,0 +1,113 @@
+// Copyright (c) 2026 NovaTerra Ventures LLC
+// SPDX-License-Identifier: MIT
+
+namespace blood_agents
+
+/// One request to the agent endpoint.
+@derive(std.Json)
+pub struct ChatRequest {
+    prompt: str
+    step: u64
+}
+
+/// One reply: final content, plus the tool the model wants to call (empty = done).
+@derive(std.Json)
+pub struct AgentReply {
+    content: str
+    tool: str
+    args: str
+}
+
+/// Dispatch a tool call by name. Add new tools to this match.
+pub fn run_tool(name: str, args: str) -> str {
+    match name {
+        "echo" => args
+        "count" => std.text.show(args.len())
+        _ => ""
+    }
+}
+
+/// One HTTP JSON round trip, decoded as an AgentReply.
+pub fn request_step(endpoint: str, move req: ChatRequest) -> AgentReply needs { http.Client } fails { http.ClientError } {
+    let request = http.ClientRequest.post(endpoint)
+        .with_timeout(http.ClientTimeout { total_ms: 30_000 })
+        .with_json<ChatRequest>(req)
+    let resp = http.Client.execute(request)?.filter_status_ok()?
+    resp.json<AgentReply>()?
+}
+
+/// Tool-call loop skeleton: keep asking the endpoint until the reply names no
+/// tool or `max_steps` is reached; return the final content.
+pub fn run_agent(endpoint: str, prompt: str, max_steps: u64) -> str needs { http.Client } fails { http.ClientError } {
+    let reply = request_step(endpoint, ChatRequest { prompt: prompt.clone(), step: 0 })?
+    let step: u64 = 0
+    while step < max_steps && reply.tool != "" {
+        let out = run_tool(reply.tool, reply.args)
+        step = step + 1
+        reply = request_step(endpoint, ChatRequest { prompt: out, step: step })?
+    }
+    reply.content
+}
+
+pub fn main() fails { http.ClientError, std.sys.IoError } {
+    provide { http.Client.Host } {
+        let args = std.os.args()
+        if args.len() < 2 {
+            std.sys.Stdio.write_out("usage: blood-agents ENDPOINT PROMPT [MAX_STEPS]\n")?
+            return
+        }
+        let max_steps: u64 = if args.len() > 2 { std.num.parse_u64(args[2]) ?? 8u64 } else { 8u64 }
+        let out = run_agent(args[0], args[1], max_steps)?
+        std.sys.Stdio.write_out("${out}\n")?
+    }
+}
+
+/// Run the tool loop against a scripted list of replies (no network): the
+/// stub twin of `run_agent` for testing the two-tool loop.
+pub fn run_stub_loop(replies: Vec<AgentReply>, max_steps: u64) -> str {
+    let step: u64 = 0
+    let i: u64 = 0
+    let content: str = ""
+    while i < replies.len() {
+        let r = replies[i]
+        i = i + 1
+        if r.tool == "" {
+            content = r.content.clone()
+            break
+        }
+        if step >= max_steps {
+            break
+        }
+        content = run_tool(r.tool, r.args).clone()
+        step = step + 1
+    }
+    content
+}
+
+test "the tool dispatcher handles echo and count" {
+    assert run_tool("echo", "hi") == "hi"
+    assert run_tool("count", "hello") == "5"
+}
+
+test "a scripted two-tool loop feeds both tools into the final answer" {
+    let replies: Vec<AgentReply> = Vec.new()
+    replies.push(AgentReply { content: "", tool: "echo", args: "hi" })
+    replies.push(AgentReply { content: "", tool: "count", args: "hello" })
+    replies.push(AgentReply { content: "done", tool: "", args: "" })
+    assert run_stub_loop(replies, 4) == "done"
+}
+
+test "the scripted loop stops at max_steps and returns the last tool output" {
+    let replies: Vec<AgentReply> = Vec.new()
+    replies.push(AgentReply { content: "", tool: "echo", args: "hi" })
+    replies.push(AgentReply { content: "", tool: "count", args: "hello" })
+    replies.push(AgentReply { content: "done", tool: "", args: "" })
+    assert run_stub_loop(replies, 1) == "hi"
+}
+
+test "the agent returns the reply content when no tool is named" {
+    provide { http.Client.Stub(.empty()) } {
+        http.ClientStubCtrl.on_post("/step", 200, r#"{"content": "done", "tool": "", "args": ""}"#)
+        assert run_agent("https://example.test/step", "hi", 4)? == "done"
+    }
+}
