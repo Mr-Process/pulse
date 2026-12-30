@@ -111,3 +111,73 @@ test "the agent returns the reply content when no tool is named" {
         assert run_agent("https://example.test/step", "hi", 4)? == "done"
     }
 }
+
+/// A tool parameter declaration in `tools.json`.
+@derive(std.Json)
+pub struct ToolParam {
+    type: str
+    description: str
+}
+
+/// One tool entry in `tools.json`.
+@derive(std.Json)
+pub struct ToolSpec {
+    name: str
+    description: str
+    params: std.Map<str, ToolParam>
+}
+
+/// The whole `tools.json` document.
+@derive(std.Json)
+pub struct ToolCatalog {
+    schema_version: u64
+    tools: Vec<ToolSpec>
+}
+
+/// Validate a `tools.json` document: schema version 1, at least one tool, unique
+/// non-empty names, every param typed `string` and described.
+pub fn validate_tools(text: str) -> Vec<str> fails { std.json.Bad } {
+    let cat = std.json.decode<ToolCatalog>(text)?
+    let problems: Vec<str> = Vec.new()
+    if cat.schema_version != 1 {
+        problems.push("schema_version must be 1")
+    }
+    if cat.tools.len() == 0 {
+        problems.push("no tools")
+    }
+    let seen: Vec<str> = Vec.new()
+    for t in cat.tools {
+        if t.name == "" {
+            problems.push("tool with empty name")
+        }
+        for s in seen { if s == t.name { problems.push("duplicate tool name: ${t.name}") } }
+        seen.push(t.name.clone())
+        if t.description == "" {
+            problems.push("tool ${t.name} has no description")
+        }
+        for k in t.params.keys() {
+            if t.params.lookup_str(k) is .Some(p) {
+                if p.type != "string" {
+                    problems.push("${t.name}.${k}: type must be string")
+                }
+                if p.description == "" {
+                    problems.push("${t.name}.${k}: no description")
+                }
+            }
+        }
+    }
+    problems
+}
+
+test "the bundled tools.json validates clean" {
+    provide { std.sys.Host } {
+        let text = std.sys.Fs.read_text("tools.json")?
+        assert validate_tools(text)?.len() == 0
+    }
+}
+
+test "a schema violation is reported" {
+    let bad = r#"{"schema_version": 2, "tools": [{"name": "x", "description": "", "params": {"a": {"type": "number", "description": "n"}}}]}"#
+    let problems = validate_tools(bad)?
+    assert problems.len() == 3
+}

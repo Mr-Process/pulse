@@ -2,7 +2,7 @@
 
 <img src="docs/banner.svg" alt="pulse — One beat per tool call." width="100%">
 
-[![version](https://img.shields.io/badge/version-0.1.0-f59e0b?style=flat-square)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-0.2.0-f59e0b?style=flat-square)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-f59e0b?style=flat-square)](LICENSE)
 [![language](https://img.shields.io/badge/language-Blood-f59e0b?style=flat-square)](https://github.com/anomalyco/blood)
 [![tests](https://img.shields.io/badge/tests-passing-2ea043?style=flat-square)](#tests)
@@ -27,6 +27,7 @@ The loop is deliberately small enough to read in one sitting, and every part is 
 - `run_agent(endpoint, prompt, max_steps)` — the tool-call loop.
 - `run_stub_loop(replies, max_steps)` — same loop driven by a scripted reply list, no network.
 - `tools.json` — JSON schema for the two tools (`echo`, `count`).
+- `validate_tools(text)` — validates a `tools.json` document (schema_version 1, unique names, typed and described params).
 
 ## Build and run
 
@@ -59,7 +60,7 @@ $ blood check
 ok: check
 
 $ blood test
-ok listed=0 picked=5 executed=1 passed=5 failed=0 skipped=0 refused=0 cached=4
+ok listed=0 picked=7 executed=2 passed=7 failed=0 skipped=0 refused=0 cached=5
 
 $ blood build
 ok: built blood_agents.main -> blood_agents
@@ -84,7 +85,7 @@ The agent test uses `http.Client.Stub(.empty())` to answer `/step` with a real J
 - **Issues and questions:** open an [issue](https://github.com/Mr-Process/pulse/issues).
 - **Contributing:** fork the repo, work on a branch, run `blood check` and `blood test`, and open a pull request.
 - **Maintainer:** NovaTerra Ventures LLC ([Mr-Process](https://github.com/Mr-Process)).
-- **Status:** v0.1.0, built on Blood 0.0.26. Blood is pre-alpha, so expect the language to move before 1.0.
+- **Status:** v0.2.0, built on Blood 0.0.26. Blood is pre-alpha, so expect the language to move before 1.0.
 
 ## License
 
