@@ -1,0 +1,18 @@
+// Copyright (c) 2026 NovaTerra Ventures LLC
+// SPDX-License-Identifier: MIT
+
+namespace blood_agents_cli
+
+pub fn main() fails { http.ClientError, std.sys.IoError } {
+    provide { http.Client.Host } {
+        let args = std.os.args()
+        if args.len() < 2 {
+            std.sys.Stdio.write_out("usage: blood-agents ENDPOINT PROMPT [MAX_STEPS]\n")?
+            return
+        }
+        let max_steps: u64 = if args.len() > 2 { std.num.parse_u64(args[2]) ?? 8u64 } else { 8u64 }
+        let out = blood_agents.run_agent(args[0], args[1], max_steps)?
+        std.sys.Stdio.write_out("${out}\n")?
+    }
+}
+

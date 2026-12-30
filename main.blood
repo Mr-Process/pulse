@@ -49,19 +49,6 @@ pub fn run_agent(endpoint: str, prompt: str, max_steps: u64) -> str needs { http
     reply.content
 }
 
-pub fn main() fails { http.ClientError, std.sys.IoError } {
-    provide { http.Client.Host } {
-        let args = std.os.args()
-        if args.len() < 2 {
-            std.sys.Stdio.write_out("usage: blood-agents ENDPOINT PROMPT [MAX_STEPS]\n")?
-            return
-        }
-        let max_steps: u64 = if args.len() > 2 { std.num.parse_u64(args[2]) ?? 8u64 } else { 8u64 }
-        let out = run_agent(args[0], args[1], max_steps)?
-        std.sys.Stdio.write_out("${out}\n")?
-    }
-}
-
 /// Run the tool loop against a scripted list of replies (no network): the
 /// stub twin of `run_agent` for testing the two-tool loop.
 pub fn run_stub_loop(replies: Vec<AgentReply>, max_steps: u64) -> str {
@@ -169,11 +156,32 @@ pub fn validate_tools(text: str) -> Vec<str> fails { std.json.Bad } {
     problems
 }
 
-test "the bundled tools.json validates clean" {
-    provide { std.sys.Host } {
-        let text = std.sys.Fs.read_text("tools.json")?
-        assert validate_tools(text)?.len() == 0
+/// The bundled tools.json document, as a string so tests do not depend on the
+/// process working directory.
+pub fn bundled_tools_json() -> str {
+    r#"{
+  "schema_version": 1,
+  "tools": [
+    {
+      "name": "echo",
+      "description": "Return the argument text unchanged.",
+      "params": {
+        "text": { "type": "string", "description": "Text to echo back." }
+      }
+    },
+    {
+      "name": "count",
+      "description": "Return the number of bytes in the argument text.",
+      "params": {
+        "text": { "type": "string", "description": "Text to measure." }
+      }
     }
+  ]
+}"#
+}
+
+test "the bundled tools.json validates clean" {
+    assert validate_tools(bundled_tools_json())?.len() == 0
 }
 
 test "a schema violation is reported" {
